@@ -69,11 +69,14 @@ class DataStore:
         self._prepare()
 
     def _latest_panel_path(self) -> Path:
-        candidates = sorted(
-            DATA_DIR.glob("פאנל_רמת_חיים_קבוצות_בסיס_2014_2026*.xlsx"),
-            key=lambda p: p.stat().st_mtime,
-            reverse=True,
-        )
+        candidate_dirs = [
+            DATA_DIR,
+            ROOT.parent / "living_standard_panel_2012_2026",
+            ROOT.parent,
+        ]
+        candidates: list[Path] = []
+        for directory in candidate_dirs:
+            candidates.extend(sorted(directory.glob("פאנל_רמת_חיים_קבוצות_בסיס_2014_2026*.xlsx")))
         for candidate in candidates:
             try:
                 sheets = pd.ExcelFile(candidate).sheet_names
@@ -259,7 +262,7 @@ def create_result_workbook(result: dict, out_path: Path | None = None) -> Path:
     ws.cell(
         note_row,
         2,
-        natural_text("בשנים 2024-2026 אין בטבלה מיקרו-דאטה חדש של משקי בית; הרכב הצריכה מחושב לפי השנה האחרונה שבה היו נתונים לקבוצה שלכם, ועליית השכר לפי העלייה הכללית במשק."),
+        natural_text("בשנים שבהן חסרו נתוני קבוצה, הרכב הצריכה הושלם לפי ההרכב הזמין הקרוב ביותר של אותה קבוצה. שינוי השכר הושלם באינטרפולציה בין שנות תצפית זמינות, ובשנים 2023-2026, שבהן אין מיקרו-דאטה, לפי השינוי הכללי המשוער בשכר נטו במשק."),
     )
     ws.cell(note_row, 1).alignment = rtl_right
     ws.cell(note_row, 2).alignment = rtl_right
@@ -318,8 +321,8 @@ def create_result_workbook(result: dict, out_path: Path | None = None) -> Path:
         ("שנת בסיס", "2014=100"),
         ("חישוב מחירים", "סכום משוקלל של שינוי מחיר בכל סעיף לפי אחוז הצריכה הממוצע של הקבוצה."),
         ("חישוב כוח קניה", "מדד קודם × (1+שינוי הכנסה/שכר) / (1+עליית מחירים אישית)."),
-        ("שנים חסרות", "הרכב צריכה: מילוי קדימה/אחורה לפי התצפית הקרובה. הכנסה: אינטרפולציה לינארית בין תצפיות ידועות; בקצוות שינוי כללי במשק."),
-        ("ספי עשירונים", "למ״ס לוח 2, הכנסה נטו לנפש סטנדרטית: https://www.cbs.gov.il/he/publications/DocLib/2026/1994/ta2.xlsx"),
+        ("שנים חסרות", "בשנים שבהן חסרו נתוני קבוצה, הרכב הצריכה הושלם לפי ההרכב הזמין הקרוב ביותר של אותה קבוצה. שינוי השכר הושלם באינטרפולציה בין שנות תצפית זמינות, ובשנים 2023-2026, שבהן אין מיקרו-דאטה, לפי השינוי הכללי המשוער בשכר נטו במשק."),
+        ("ספי עשירונים", "אומדן 2026: לוח 2 של הלמ״ס לשנת 2023 קודם לפי שינוי מצטבר באומדן שכר נטו אפריל 2023-2026 (11.49%). מקור בסיס: https://www.cbs.gov.il/he/publications/DocLib/2026/1994/ta2.xlsx"),
     ]
     for r_idx, (key, value) in enumerate(source_rows, 1):
         sources.cell(r_idx, 1, rtl_text(key)).font = Font(bold=True)

@@ -23,6 +23,17 @@ st.markdown(
     .block-container { direction: rtl; text-align: right; }
     div[data-testid="stMetric"] { direction: rtl; text-align: right; }
     label, .stSelectbox label, .stNumberInput label { direction: rtl; text-align: right; }
+    div[data-testid="stVegaLiteChart"],
+    div[data-testid="stArrowVegaLiteChart"] {
+        direction: ltr;
+        text-align: left;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+    div[data-testid="stVegaLiteChart"] canvas,
+    div[data-testid="stArrowVegaLiteChart"] canvas {
+        max-width: 100%;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -126,8 +137,8 @@ if result is not None:
         f"({strongest_value * 100:.1f} נקודות אחוז תרומה מצטברת בקירוב)"
     )
     st.caption(
-        "בשנים 2024-2026 אין בטבלה מיקרו-דאטה חדש של משקי בית; הרכב הצריכה מחושב לפי השנה האחרונה "
-        "שבה היו נתונים לקבוצה שלכם, ועליית השכר לפי העלייה הכללית במשק."
+        "בשנים שבהן חסרו נתוני קבוצה, הרכב הצריכה הושלם לפי ההרכב הזמין הקרוב ביותר של אותה קבוצה. "
+        "שינוי השכר הושלם באינטרפולציה בין שנות תצפית זמינות, ובשנים 2023-2026, שבהן אין מיקרו-דאטה, לפי השינוי הכללי המשוער בשכר נטו במשק."
     )
 
     buffer = io.BytesIO()

@@ -23,6 +23,17 @@ st.markdown(
     .block-container { direction: rtl; text-align: right; }
     div[data-testid="stMetric"] { direction: rtl; text-align: right; }
     label, .stSelectbox label, .stNumberInput label { direction: rtl; text-align: right; }
+    div[data-testid="stVegaLiteChart"],
+    div[data-testid="stArrowVegaLiteChart"] {
+        direction: ltr;
+        text-align: left;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+    div[data-testid="stVegaLiteChart"] canvas,
+    div[data-testid="stArrowVegaLiteChart"] canvas {
+        max-width: 100%;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -126,8 +137,8 @@ if result is not None:
         f"({strongest_value * 100:.1f} נקודות אחוז תרומה מצטברת בקירוב)"
     )
     st.caption(
-        "בשנים 2024-2026 לא היו נתוני הכנסה נטו קבוצתיים ולא היו נתוני צריכה קבוצתיים חדשים, ולכן שינוי ההכנסה נאמד באמצעות שינוי השכר הממוצע ברוטו במשק, והרכב הצריכה קובע לפי הנתונים האחרונים הזמינים לכל קבוצה. לפי אומדן המבוסס על מדרגות מס הכנסה ודמי ביטוח לאומי/בריאות סביב השכר הממוצע, תרגום שינוי הברוטו לנטו מפחית את מדד כוח הקניה בכ-0.9% בשנת 2024, בכ-1.5% בשנת 2025 ובכ-2.1% בשנת 2026. מדד המחירים האישי אינו מושפע מהתאמת הברוטו לנטו, אך הוא כן ממשיך להתבסס על הרכב הצריכה האחרון הזמין. "
-        "שבה היו נתונים לקבוצה שלכם, ועליית השכר לפי העלייה הכללית במשק."
+        "בשנים שבהן חסרו נתוני קבוצה, הרכב הצריכה הושלם לפי ההרכב הזמין הקרוב ביותר של אותה קבוצה. "
+        "שינוי השכר הושלם באינטרפולציה בין שנות תצפית זמינות, ובשנים 2023-2026, שבהן אין מיקרו-דאטה, לפי השינוי הכללי המשוער בשכר נטו במשק."
     )
 
     buffer = io.BytesIO()
