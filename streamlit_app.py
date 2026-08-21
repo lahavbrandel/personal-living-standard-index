@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -50,6 +51,33 @@ try:
 except Exception as exc:  # noqa: BLE001
     st.error(f"שגיאה בטעינת קובץ הנתונים: {exc}")
     st.stop()
+
+
+def render_index_chart(annual: pd.DataFrame, value_col: str) -> None:
+    chart_data = annual[["שנה", value_col]].copy()
+    chart_data["שנה"] = chart_data["שנה"].astype(int).astype(str)
+    chart_data[value_col] = chart_data[value_col].round(1)
+
+    line = alt.Chart(chart_data).mark_line(point=True).encode(
+        x=alt.X("שנה:N", title="שנה", sort=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y(f"{value_col}:Q", title="מדד", scale=alt.Scale(zero=False)),
+        tooltip=[
+            alt.Tooltip("שנה:N", title="שנה"),
+            alt.Tooltip(f"{value_col}:Q", title="מדד", format=".1f"),
+        ],
+    )
+    labels = alt.Chart(chart_data).mark_text(
+        align="center",
+        baseline="top",
+        dy=8,
+        fontSize=12,
+    ).encode(
+        x=alt.X("שנה:N", sort=None),
+        y=alt.Y(f"{value_col}:Q"),
+        text=alt.Text(f"{value_col}:Q", format=".1f"),
+    )
+
+    st.altair_chart((line + labels).properties(height=320), use_container_width=True)
 
 st.title("חישוב מדד רמת החיים האישי")
 st.caption("יוצרים להב ברנדל ועומר בן נון")
@@ -120,10 +148,10 @@ if result is not None:
     chart_col1, chart_col2 = st.columns(2)
     with chart_col1:
         st.markdown("**מדד כוח הקניה**")
-        st.line_chart(annual.set_index("שנה")["מדד כוח קניה 2014=100"])
+        render_index_chart(annual, "מדד כוח קניה 2014=100")
     with chart_col2:
         st.markdown("**מדד המחירים לצרכן המותאם לקבוצה שלכם**")
-        st.line_chart(annual.set_index("שנה")["מדד מחירים אישי 2014=100"])
+        render_index_chart(annual, "מדד מחירים אישי 2014=100")
 
     display_df = annual[["שנה", "מדד כוח קניה 2014=100", "מדד מחירים אישי 2014=100"]].copy()
     display_df["שנה"] = display_df["שנה"].astype(int)
